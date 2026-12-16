@@ -57,7 +57,7 @@
   #dots { position: fixed; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; gap: 5px; z-index: 6; pointer-events: none; }
   #dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.22); transition: .2s; }
   #dots i.on { background: #ff8a4c; width: 16px; border-radius: 3px; }
-  #wm { position: fixed; inset: 0; pointer-events: none; z-index: 8; opacity: .5; }
+  #wm { position: fixed; inset: 0; pointer-events: none; z-index: 8; opacity: .55; }
   .mk { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 40px; text-align: center;
         background: rgba(6,9,13,.94); color: #cbd7e6; font-size: 14px; line-height: 1.8; }
   .mk.on { display: flex; }
@@ -315,19 +315,19 @@ function drawPlan(cv, p) {
 
 function paintWatermark(txt) {
   const cv = document.getElementById('wm');
-  const W = cv.clientWidth = window.innerWidth;
-  const H = cv.clientHeight = window.innerHeight;
+  const W = window.innerWidth, H = window.innerHeight;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const c = cv.getContext('2d');
   c.scale(dpr, dpr);
   c.clearRect(0, 0, W, H);
   c.save();
   c.rotate(-0.42);
-  c.font = '12px -apple-system, "PingFang SC", sans-serif';
-  c.fillStyle = 'rgba(150,175,205,.30)';
-  for (let y = -H; y < H * 1.6; y += 84) {
-    for (let x = -W; x < W * 1.6; x += 210) {
+  c.font = '11px -apple-system, "PingFang SC", sans-serif';
+  c.fillStyle = 'rgba(158,182,212,.22)';
+  for (let y = -H; y < H * 1.6; y += 132) {
+    for (let x = -W; x < W * 1.6; x += 430) {
       c.fillText(txt, x, y);
     }
   }
