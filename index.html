@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>方案预览</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #080b10; }
+  body {
+    color: #e9eff8; font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    overscroll-behavior: none;
+  }
+  #stage { height: 100svh; overflow-y: auto; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+  .screen {
+    height: 100svh; scroll-snap-align: start; scroll-snap-stop: always;
+    padding: 30px 22px 76px; display: flex; flex-direction: column;
+    position: relative;
+  }
+  .screen::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 60% at 50% 0%, rgba(64,132,255,.10), transparent 60%);
+  }
+  .eyebrow { font-size: 11.5px; letter-spacing: .18em; color: #6d829c; text-transform: uppercase; }
+  h1 { font-size: 25px; line-height: 1.28; margin: 10px 0 0; letter-spacing: .01em; }
+  h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: .01em; }
+  .sub { color: #8fa2b8; font-size: 13px; margin-top: 6px; }
+  .hr { height: 1px; background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,0)); margin: 18px 0; }
+  .card { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); border-radius: 14px; padding: 14px 15px; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .kpi { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 12px 13px; }
+  .kpi b { display: block; font-size: 21px; font-weight: 650; letter-spacing: .01em; }
+  .kpi span { font-size: 11.5px; color: #7f93ab; }
+  .price { margin-top: auto; padding-top: 22px; }
+  .price b { font-size: 32px; color: #ff8a4c; font-weight: 700; letter-spacing: .01em; }
+  .price i { font-style: normal; font-size: 13px; color: #7f93ab; display: block; margin-bottom: 6px; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: #8fa2b8; margin-top: 14px; }
+  canvas#plan { width: 100%; border-radius: 12px; background: #0d1219; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; font-size: 11.5px; color: #9fb2c8; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: 1px; }
+  .rows { margin-top: 4px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.055); font-size: 14px; }
+  .row:last-child { border-bottom: 0; }
+  .row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .vl { color: #9fb2c8; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .row .vl em { font-style: normal; color: #6d829c; font-size: 11.5px; margin-left: 2px; }
+  .bar { height: 4px; border-radius: 3px; background: rgba(255,255,255,.07); margin-top: 7px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ff8a4c, #ffb066); }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 6px; }
+  .chip { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); border-radius: 999px; padding: 8px 14px; font-size: 13px; }
+  .promise { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.055); }
+  .promise:last-child { border-bottom: 0; }
+  .promise b { flex: 0 0 22px; color: #ff8a4c; font-size: 13px; padding-top: 2px; }
+  .promise p { margin: 0; font-size: 13.5px; color: #c6d3e2; }
+  #dots { position: fixed; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; gap: 5px; z-index: 6; pointer-events: none; }
+  #dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.22); transition: .2s; }
+  #dots i.on { background: #ff8a4c; width: 16px; border-radius: 3px; }
+  #wm { position: fixed; inset: 0; pointer-events: none; z-index: 8; opacity: .5; }
+  .mk { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 40px; text-align: center;
+        background: rgba(6,9,13,.94); color: #cbd7e6; font-size: 14px; line-height: 1.8; }
+  .mk.on { display: flex; }
+  .mk b { display: block; font-size: 17px; margin-bottom: 8px; color: #fff; }
+  .mk small { color: #7f93ab; font-size: 12px; }
+  .tagline { font-size: 12px; color: #6d829c; margin-top: 10px; }
+  @media print { html, body, #stage, .screen { display: none !important; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="dots"></div>
+<canvas id="wm"></canvas>
+<div class="mk" id="mask"></div>
+<div class="mk" id="dead"></div>
+
+<script>
+"use strict";
+/* ============ 1. 载荷解码（LZ + base64url） ============ */
+function b64u2bytes(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function lzDec(src) {
+  const out = [];
+  let i = 0;
+  while (i < src.length) {
+    const t = src[i++];
+    if (t === 0xFF) {
+      const len = src[i++], dist = src[i++];
+      if (len === 0) { out.push(255); continue; }
+      const start = out.length - dist;
+      for (let k = 0; k < len; k++) out.push(out[start + k]);
+    } else out.push(t);
+  }
+  return new Uint8Array(out);
+}
+function decodePayload(s) {
+  const raw = lzDec(b64u2bytes(s));
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+function parseHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (!h) return null;
+  if (h === 'demo') return demoPayload();
+  const i = h.indexOf('.');
+  const body = i > 0 ? h.slice(i + 1) : h;
+  try { return decodePayload(body); } catch (e) { return null; }
+}
+
+/* ============ 2. 演示数据（紧凑结构，与工作台编码一致） ============ */
+function demoPayload() {
+  return {
+    v: 1, i: 'demo', e: 0,
+    t: '金山湖 1 号 · 四房两厅', c: '陈先生', s: '广州天河旗舰店', d: '张文韬', p: '138****8823',
+    k: [128, 11, 46, 36800],
+    zn: ['客厅', '餐厅', '主卧', '次卧', '书房', '厨房', '玄关', '阳台', '卫生间', '走廊'],
+    z: [[0, 40, 40, 430, 300, 32, 9], [1, 480, 40, 300, 180, 14, 4], [2, 40, 360, 330, 260, 22, 7],
+        [3, 380, 360, 250, 260, 14, 4], [4, 640, 40, 200, 200, 11, 5], [5, 640, 260, 200, 240, 9, 5],
+        [6, 40, 640, 180, 160, 6, 4], [7, 240, 640, 260, 160, 8, 3], [8, 520, 520, 150, 180, 5, 3],
+        [9, 640, 520, 200, 280, 7, 2]],
+    pt: [[90, 90, 0], [190, 80, 4], [300, 95, 1], [120, 200, 2], [250, 230, 0], [390, 300, 3], [420, 120, 4],
+         [520, 90, 0], [650, 130, 4], [700, 300, 1], [560, 380, 0], [470, 470, 2], [80, 420, 0], [200, 500, 4],
+         [330, 560, 1], [400, 660, 0], [100, 690, 4], [280, 700, 3], [560, 600, 2], [700, 620, 0], [720, 700, 4]],
+    cn: ['智能开关', '智能插座', '人体存在传感器', '温湿度传感器', '智能门锁', '窗帘电机', '中控屏', '网关', '灯带'],
+    ct: [[0, 18], [1, 6], [2, 5], [3, 4], [4, 1], [5, 4], [6, 1], [7, 2], [8, 3]],
+    bn: ['客厅 + 餐厅', '主卧 + 次卧', '书房 + 儿童房', '厨卫阳台', '玄关走廊'],
+    bd: [[0, 13800], [1, 8600], [2, 5400], [3, 5200], [4, 3800]],
+    sn: ['回家模式', '离家模式', '观影模式', '睡眠模式', '用餐模式', '起夜模式', '访客模式'],
+    sc: [0, 1, 2, 3, 4, 5, 6],
+    pr: ['水电交底与点位复核：施工前上门一次，确认底盒位置与线路，避免返工。',
+         '调试交付：全屋场景逐项现场调试，教到会用为止。',
+         '质保与响应：设备按原厂质保，系统问题 48 小时内响应。']
+  };
+}
+
+/** 紧凑载荷 → 渲染用的可读对象 */
+function norm(p) {
+  const zn = p.zn || [], cn = p.cn || [], bn = p.bn || [], sn = p.sn || [];
+  const k = p.k || [];
+  return {
+    v: p.v, id: p.i || '', exp: p.e || 0,
+    t: p.t || '', c: p.c || '', s: p.s || '', d: p.d || '', p: p.p || '',
+    k: { area: k[0], rooms: k[1], pts: k[2], price: k[3] },
+    z: (p.z || []).map(a => ({ n: zn[a[0]] || '空间', x: a[1], y: a[2], w: a[3], h: a[4], a: a[5], c: a[6] })),
+    pts: p.pt || [],
+    cats: (p.ct || []).map(a => [cn[a[0]] || '设备', a[1]]),
+    bud: (p.bd || []).map(a => [bn[a[0]] || '—', a[1]]),
+    sc: (p.sc || []).map(i => sn[i]).filter(Boolean),
+    pr: p.pr || []
+  };
+}
+
+/* ============ 3. 渲染 ============ */
+const PCOLOR = ['#d92d20', '#2f6fed', '#12a150', '#8b95a4', '#a855f7', '#f59e0b'];
+const CATCN = ['开关', '插座', '传感器', '门锁/电机', '屏/网关', '灯光'];
+const stage = document.getElementById('stage');
+const dotsEl = document.getElementById('dots');
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function yuan(n) { return '¥' + Math.round(n || 0).toLocaleString('zh-CN'); }
+
+function screen(html) {
+  const d = document.createElement('section');
+  d.className = 'screen';
+  d.innerHTML = html;
+  stage.appendChild(d);
+  return d;
+}
+
+function render(p) {
+  const k = p.k || {};
+
+  screen(`
+    <div class="eyebrow">全屋智能 · 方案预览</div>
+    <h1>${esc(p.t || '全屋智能方案')}</h1>
+    <div class="sub">${esc(p.c || '')}${p.c ? ' · ' : ''}${esc(p.s || '')}</div>
+    <div class="kpis">
+      <div class="kpi"><b>${esc(k.area || '-')}<span style="font-size:12px"> m²</span></b><span>建筑面积</span></div>
+      <div class="kpi"><b>${esc(k.rooms || '-')}</b><span>空间数</span></div>
+      <div class="kpi"><b>${esc(k.pts || '-')}</b><span>智能点位</span></div>
+      <div class="kpi"><b>${p.sc ? p.sc.length : '-'}</b><span>联动场景</span></div>
+    </div>
+    <div class="hr"></div>
+    <div class="tagline">向下滑动查看平面点位、设备清单、预算与联动场景</div>
+    <div class="price"><i>方案参考总价</i><b>${yuan(k.price)}</b></div>
+    <div class="meta"><span>${esc(p.d || '')}</span><span>${esc(p.p || '')}</span></div>
+  `);
+
+  const s2 = screen(`
+    <h2>平面点位</h2>
+    <div class="sub">${(p.pts || []).length} 个点位 · ${(p.z || []).length} 个空间</div>
+    <div class="hr"></div>
+    <canvas id="plan"></canvas>
+    <div class="legend">
+      ${CATCN.map((c, i) => `<span><i style="background:${PCOLOR[i]}"></i>${c}</span>`).join('')}
+    </div>
+  `);
+  drawPlan(s2.querySelector('#plan'), p);
+
+  screen(`
+    <h2>空间点位分布</h2>
+    <div class="sub">按空间统计点位数量</div>
+    <div class="hr"></div>
+    <div class="rows">
+      ${(p.z || []).slice().sort((a, b) => b.c - a.c).map(z => `
+        <div class="row"><span class="nm">${esc(z.n)}</span><span class="vl">${z.c}<em>点位</em> · ${z.a}<em>m²</em></span></div>
+      `).join('')}
+    </div>
+  `);
+
+  screen(`
+    <h2>设备清单</h2>
+    <div class="sub">共 ${(p.cats || []).reduce((s, c) => s + c[1], 0)} 件 · ${(p.cats || []).length} 个品类</div>
+    <div class="hr"></div>
+    <div class="rows">
+      ${(p.cats || []).map(c => `<div class="row"><span class="nm">${esc(c[0])}</span><span class="vl">× ${c[1]}</span></div>`).join('')}
+    </div>
+  `);
+
+  const total = (p.bud || []).reduce((s, b) => s + b[1], 0) || 1;
+  const maxb = Math.max.apply(null, (p.bud || []).map(b => b[1]).concat([1]));
+  screen(`
+    <h2>预算分区</h2>
+    <div class="sub">合计 ${yuan(total)}</div>
+    <div class="hr"></div>
+    <div class="rows">
+      ${(p.bud || []).map(b => `
+        <div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.055)">
+          <div class="row" style="padding:0;border:0"><span class="nm">${esc(b[0])}</span><span class="vl">${yuan(b[1])} · ${Math.round(b[1] / total * 100)}%</span></div>
+          <div class="bar"><i style="width:${Math.max(6, Math.round(b[1] / maxb * 100))}%"></i></div>
+        </div>`).join('')}
+    </div>
+  `);
+
+  screen(`
+    <h2>联动场景</h2>
+    <div class="sub">全屋 ${(p.sc || []).length} 个常用场景</div>
+    <div class="hr"></div>
+    <div class="chips">${(p.sc || []).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+  `);
+
+  screen(`
+    <h2>服务承诺</h2>
+    <div class="sub">从交底到交付</div>
+    <div class="hr"></div>
+    ${(p.pr || []).map((t, i) => `<div class="promise"><b>0${i + 1}</b><p>${esc(t)}</p></div>`).join('')}
+  `);
+
+  screen(`
+    <div class="eyebrow">ORVIBO · 全屋智能</div>
+    <h1 style="margin-top:14px">${esc(p.t || '全屋智能方案')}</h1>
+    <div class="sub">${esc(p.c || '')}</div>
+    <div class="hr"></div>
+    <div class="rows">
+      <div class="row"><span class="nm">方案设计</span><span class="vl">${esc(p.d || '-')}</span></div>
+      <div class="row"><span class="nm">门店</span><span class="vl">${esc(p.s || '-')}</span></div>
+      <div class="row"><span class="nm">联系</span><span class="vl">${esc(p.p || '-')}</span></div>
+      <div class="row"><span class="nm">参考总价</span><span class="vl" style="color:#ff8a4c">${yuan(k.price)}</span></div>
+    </div>
+    <div class="tagline" style="margin-top:auto">本页为一次性预览，仅供本人查看，请勿截屏或转发。</div>
+  `);
+
+  const n = stage.children.length;
+  for (let i = 0; i < n; i++) {
+    const i2 = document.createElement('i');
+    if (i === 0) i2.className = 'on';
+    dotsEl.appendChild(i2);
+  }
+  let cur = 0;
+  stage.addEventListener('scroll', () => {
+    const i = Math.round(stage.scrollTop / stage.clientHeight);
+    if (i !== cur) {
+      cur = i;
+      [].forEach.call(dotsEl.children, (d, j) => d.className = j === i ? 'on' : '');
+    }
+  }, { passive: true });
+}
+
+function drawPlan(cv, p) {
+  const W = cv.clientWidth || 340;
+  const H = Math.round(W * 0.86);
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.height = H + 'px';
+  const c = cv.getContext('2d');
+  c.scale(dpr, dpr);
+  const sx = W / 1000, sy = H / 1000;
+
+  (p.z || []).forEach(z => {
+    const x = z.x * sx, y = z.y * sy, w = z.w * sx, h = z.h * sy;
+    c.fillStyle = 'rgba(120,160,220,.055)';
+    c.strokeStyle = 'rgba(150,180,220,.28)';
+    c.lineWidth = 1;
+    c.beginPath();
+    if (c.roundRect) { c.roundRect(x, y, w, h, 4); } else { c.rect(x, y, w, h); }
+    c.fill(); c.stroke();
+    c.fillStyle = 'rgba(200,216,236,.55)';
+    c.font = '10px -apple-system, sans-serif';
+    c.fillText(z.n, x + 6, y + 14);
+  });
+
+  (p.pts || []).forEach(pt => {
+    const x = pt[0] * sx, y = pt[1] * sy;
+    const col = PCOLOR[pt[2] % PCOLOR.length];
+    c.beginPath(); c.arc(x, y, 4.6, 0, 6.284);
+    c.fillStyle = col; c.globalAlpha = .18; c.fill();
+    c.globalAlpha = 1;
+    c.beginPath(); c.arc(x, y, 2.6, 0, 6.284); c.fillStyle = col; c.fill();
+  });
+}
+
+function paintWatermark(txt) {
+  const cv = document.getElementById('wm');
+  const W = cv.clientWidth = window.innerWidth;
+  const H = cv.clientHeight = window.innerHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d');
+  c.scale(dpr, dpr);
+  c.clearRect(0, 0, W, H);
+  c.save();
+  c.rotate(-0.42);
+  c.font = '12px -apple-system, "PingFang SC", sans-serif';
+  c.fillStyle = 'rgba(150,175,205,.30)';
+  for (let y = -H; y < H * 1.6; y += 84) {
+    for (let x = -W; x < W * 1.6; x += 210) {
+      c.fillText(txt, x, y);
+    }
+  }
+  c.restore();
+}
+
+function hardStop(title, detail) {
+  stage.innerHTML = '';
+  const d = document.getElementById('dead');
+  d.className = 'mk on';
+  d.innerHTML = '<div><b>' + title + '</b><small>' + detail + '</small></div>';
+}
+
+function showMask(txt) {
+  const m = document.getElementById('mask');
+  m.className = 'mk on';
+  m.innerHTML = '<div><b>' + txt + '</b><small>本页为一次性预览，请回到页面继续查看</small></div>';
+  setTimeout(() => { if (m.className.indexOf('on') >= 0) m.className = 'mk'; }, 1600);
+}
+
+function onceGuard(p) {
+  if (p.id === 'demo' || !p.id) return true;
+  const KEY = 'spp.' + p.id;
+  let seen = null;
+  try { seen = localStorage.getItem(KEY); } catch (e) {}
+  if (!seen) { try { seen = sessionStorage.getItem(KEY); } catch (e) {} }
+  if (seen) {
+    let at = '';
+    try { at = new Date(JSON.parse(seen).at).toLocaleString('zh-CN'); } catch (e) {}
+    hardStop('预览已失效', '该方案已于 ' + esc(at) + ' 打开过一次<br>需要再看请联系你的方案设计师重新生成');
+    return false;
+  }
+  const rec = JSON.stringify({ at: Date.now() });
+  try { localStorage.setItem(KEY, rec); } catch (e) { try { sessionStorage.setItem(KEY, rec); } catch (e2) {} }
+  return true;
+}
+
+function guardEvents() {
+  document.addEventListener('contextmenu', e => e.preventDefault(), { passive: false });
+  document.addEventListener('dragstart', e => e.preventDefault());
+  document.addEventListener('selectstart', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    const k = e.key || '';
+    if (k === 'PrintScreen' || k === 'F12' ||
+        ((e.ctrlKey || e.metaKey) && ['p', 's', 'u'].indexOf(k.toLowerCase()) >= 0)) {
+      e.preventDefault();
+      document.body.style.visibility = 'hidden';
+      showMask('已拦截截屏 / 打印');
+      setTimeout(() => { document.body.style.visibility = ''; }, 900);
+    }
+  }, { passive: false });
+  window.addEventListener('beforeprint', () => { document.body.style.visibility = 'hidden'; });
+  window.addEventListener('afterprint', () => { document.body.style.visibility = ''; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) showMask('已暂停显示'); });
+  window.addEventListener('blur', () => showMask('已暂停显示'));
+}
+
+(function boot() {
+  guardEvents();
+  const raw = parseHash();
+  if (!raw) {
+    hardStop('请扫码打开', '本页需要由方案设计师生成的一次性预览码进入');
+    document.getElementById('dots').style.display = 'none';
+    return;
+  }
+  const p = norm(raw);
+  if (p.exp && Date.now() > p.exp) {
+    hardStop('预览已过期', '该预览码已超过有效期，请联系方案设计师重新生成');
+    return;
+  }
+  if (!onceGuard(p)) return;
+
+  const stamp = [p.c || '客户', p.p ? '尾号' + String(p.p).slice(-4) : '', new Date().toLocaleDateString('zh-CN')]
+    .filter(Boolean).join(' · ');
+  render(p);
+  paintWatermark(stamp + ' · 仅供预览');
+  window.addEventListener('resize', () => paintWatermark(stamp + ' · 仅供预览'));
+})();
+</script>
+</body>
+</html>
